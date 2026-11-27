@@ -721,7 +721,7 @@
       if (story && story.world) {
         // Cinematica de DERROTA DE JEFE antes de volver al mapa (una vez por mundo, solo Normal)
         const pend = this._pendingBossCinematic; this._pendingBossCinematic = null;
-        if (pend) { this.showStoryDialog(pend, () => this.showStoryMap(story.world)); return; }
+        if (pend) { this.menu.closeModal(); this.showStoryDialog(pend, () => this.showStoryMap(story.world)); return; }
         this.showStoryMap(story.world); // vuelve al mapamundi
       } else if (story) this.showStory();
       else this.showTitle();

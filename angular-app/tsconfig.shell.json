@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "files": [
+    "src/app/app.ts",
+    "src/app/app.config.ts"
+  ],
+  "include": [],
+  "exclude": []
+}

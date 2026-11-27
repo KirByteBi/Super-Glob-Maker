@@ -8,6 +8,7 @@ test-results/
 # --- Scripts SQL ya aplicados en Supabase ---
 kiro/*.sql
 !kiro/supabase_story_progress.sql
+!kiro/supabase_security_hardening.sql
 
 # --- Sistema operativo ---
 Thumbs.db
