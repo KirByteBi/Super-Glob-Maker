@@ -7,7 +7,7 @@
    - Anfitrión = el que lleva más tiempo dentro. Si el anfitrión se va, la sala se cierra.
    - Nunca puede haber 2 Globs iguales: si dos eligen el mismo, se lo queda el que entró antes
      y al otro se le asigna uno libre.
-   No necesita SQL: Realtime no guarda nada en la base de datos. */
+   El estado de la sala no se almacena de forma permanente. */
 (function (S) {
   'use strict';
   const MAX = 4, MIN = 2;

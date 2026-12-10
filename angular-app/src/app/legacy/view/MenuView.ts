@@ -516,8 +516,8 @@
       if (!S.Model.Gld.configured()) { b.appendChild(el('p', '', 'La conexión con Glob Defenders no está disponible ahora mismo.')); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
       if (!st.user) { b.appendChild(el('p', '', 'Inicia sesión en 🌐 Online para ver tus mensajes.')); b.appendChild(button('Cerrar', 'primary', () => this.closeModal())); return; }
       if (st.loading) { b.appendChild(el('p', 'empty', 'Cargando…')); return; }
-      if (st.error === 'no-v4') { b.appendChild(el('p', 'note', '⚠ Falta aplicar kiro/supabase_online_v4.sql en el servidor para activar los mensajes.')); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
-      if (st.error === 'no-v5') { b.appendChild(el('p', 'note', '⚠ Falta aplicar kiro/supabase_online_v5.sql en el servidor para editar noticias.')); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
+      if (st.error === 'no-v4') { b.appendChild(el('p', 'note', '⚠ Las funciones de mensajería no están disponibles en este servidor. para activar los mensajes.')); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
+      if (st.error === 'no-v5') { b.appendChild(el('p', 'note', '⚠ Falta aplicar el servidor en el servidor para editar noticias.')); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
       if (st.error) { b.appendChild(el('p', 'empty', 'No se pudo cargar: ' + st.error)); b.appendChild(button('Cerrar', '', () => this.closeModal())); return; }
       // ADMIN: publicar o editar una noticia global
       if (st.admin && h.news) {
@@ -594,7 +594,7 @@
       s.appendChild(tabs);
       const wrap = el('div', 'level-list');
       s.appendChild(wrap);
-      if (st.v2 === false) wrap.appendChild(el('p', 'note', '⚠ Falta aplicar kiro/supabase_online_v2.sql en el servidor: los "no me gusta", la puntuación y los autores no se guardarán hasta entonces.'));
+      if (st.v2 === false) wrap.appendChild(el('p', 'note', '⚠ Falta aplicar el servidor en el servidor: los "no me gusta", la puntuación y los autores no se guardarán hasta entonces.'));
       if (st.tab === 'search') {
         const f = el('div', 'search-row');
         const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = S.tr ? S.tr('Nombre, @autor o código (ej: KX47-2B91-R3T8)') : 'Nombre, @autor o código (ej: KX47-2B91-R3T8)'; inp.value = st.search || ''; inp.maxLength = 40; inp.setAttribute('aria-label', 'Buscar niveles');

@@ -87,7 +87,7 @@
             S.Model.StoryPack.setCloudLevel(st.world, st.node, st.mode, S.Model.Level.content(this.model.full().toJSON()));
             this.app.menu.toast('🌐 Guardado globalmente en la Historia (' + st.world.toUpperCase() + ' · ' + st.node + ')', 3200);
           } else {
-            const reason = r.error === 'no-story-pack' ? 'Falta aplicar kiro/supabase_story_pack.sql en Supabase'
+            const reason = r.error === 'no-story-pack' ? 'La edición del pack de Historia no está disponible en este servidor.'
               : r.error === 'offline' ? 'sin conexión o sesión de cuenta'
                 : r.error;
             this.app.menu.toast('📖 Guardado solo en este navegador; no se pudo sincronizar (' + reason + ')', 4200);

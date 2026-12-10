@@ -17,8 +17,17 @@ interface SgmApplicationController {
   start(): void;
 }
 
+interface SgmRuntimeConfig {
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  accountEmailDomain: string;
+  supabaseJsUrl: string;
+  supabaseFunctionsUrl: string;
+}
+
 declare global {
   interface Window {
+    SGM_CONFIG?: SgmRuntimeConfig;
     SGM: {
       Controller: {
         AppController: new () => SgmApplicationController;

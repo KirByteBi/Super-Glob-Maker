@@ -104,7 +104,7 @@
       console.warn('No se pudo ' + action + ' el progreso de Historia:', error);
       if (error === 'no-story-progress' && !this._storySchemaWarned) {
         this._storySchemaWarned = true;
-        this.menu.toast('Para sincronizar la Historia, aplica kiro/supabase_story_progress.sql en Supabase.', 5000);
+        this.menu.toast('Para sincronizar la Historia, aplica el servidor en Supabase.', 5000);
       }
     }
 
@@ -200,7 +200,7 @@
       const h = {
         apologize: (mail, text) => Gld.apologize(mail.id, text).then((r) => { this.menu.toast(r.ok ? '📨 Disculpa enviada. Espera la revisión de KirByte_Bi.' : errTxt(r.error)); this.showMessages(); }),
         news: (title, body, category) => Gld.adminNews(title, body, category).then((r) => { this.menu.toast(r.ok ? '📣 Noticia publicada para todos' : errTxt(r.error)); this.showMessages(); }),
-        editNews: (id, title, body, category) => Gld.adminEditNews(id, title, body, category).then((r) => { this.menu.toast(r.ok ? '✏ Noticia actualizada' : r.error === 'not-found' ? 'La noticia ya no existe' : r.error === 'no-v5' ? 'Falta aplicar kiro/supabase_online_v5.sql en Supabase' : errTxt(r.error)); this.showMessages(); }),
+        editNews: (id, title, body, category) => Gld.adminEditNews(id, title, body, category).then((r) => { this.menu.toast(r.ok ? '✏ Noticia actualizada' : r.error === 'not-found' ? 'La noticia ya no existe' : r.error === 'no-v5' ? 'La edición de noticias no está disponible en este servidor.' : errTxt(r.error)); this.showMessages(); }),
         // formato rico: @usuario abre su perfil; las tarjetas de nivel dejan jugar / descargar
         rich: {
           author: (name) => this.showOnline('author', name),
@@ -222,7 +222,7 @@
     }
 
     // Muestra (una vez por sesión) los avisos de moderación sin ver: un modal con un Void Glob
-    // y el texto del admin. Al cerrarlo, los marca como vistos. Seguro si falta el SQL v4.
+    // y el texto del admin. Al cerrarlo, los marca como vistos. Seguro si la función backend no está disponible.
     checkModerationWarning() {
       if (this._warnShown) return; const Gld = S.Model.Gld;
       Gld.unseenWarnings().then((ws) => {
@@ -520,7 +520,7 @@
               Gld.setCloudId(l.id, r.id);
               this.menu.toast(r.updated ? '🛡 Versión online actualizada' : '☄ ¡Publicado! Míralo en 🌐 Online', 2600);
               if (done) done();
-            } else if (r.error === 'no-bypass') { this.menu.notice('🛡 Falta el SQL de admin', 'El servidor todavía aplica las reglas normales a tu cuenta. Ejecuta kiro/supabase_admin_bypass.sql en Supabase (SQL Editor) y vuelve a intentarlo.'); }
+            } else if (r.error === 'no-bypass') { this.menu.notice('🛡 Permisos de administración insuficientes', 'La operación no está disponible con los permisos actuales. Contacta con el administrador.'); }
             else if (r.error === 'pub-blocked') { this.menu.notice('🚫 No puedes publicar', 'Tu cuenta está bloqueada para publicar niveles por sanciones de moderación. Pide perdón desde ✉ Mensajes (el correo rojo con el Void Glob).', S.Model.Characters.get('black').paths[0]); }
             else this.menu.toast(r.error === 'offline' ? 'Sin conexión' : r.error === 'pub-limit' ? 'Ya tienes 120 niveles publicados' : r.error === 'duplicate' ? 'Ya hay un nivel publicado idéntico a este' : r.error === 'already' ? 'Este nivel ya está publicado' : 'No se pudo publicar');
           });
@@ -537,7 +537,7 @@
       this.clearAll(); this.mode = 'menu';
       const tok = this.onlineTok = (this.onlineTok || 0) + 1; // descarta respuestas de pestañas viejas
       const st = { tab, rows: [], loading: true, user: null, v2: Gld.v2, search: tab === 'search' ? arg || '' : '', author: tab === 'author' ? arg : null, localLevels: Storage.list() };
-      const err = (e) => ({ 'pub-limit': 'Ya tienes 120 niveles publicados (el máximo).', limit: 'Límite de 258 niveles en la nube.', 'no-session': 'Inicia sesión primero.', offline: 'Sin conexión.', own: 'No puedes votar tus propios niveles.', 'no-v2': 'Los "no me gusta" llegarán cuando se aplique el SQL online v2.' }[e] || 'Error: ' + e);
+      const err = (e) => ({ 'pub-limit': 'Ya tienes 120 niveles publicados (el máximo).', limit: 'Límite de 258 niveles en la nube.', 'no-session': 'Inicia sesión primero.', offline: 'Sin conexión.', own: 'No puedes votar tus propios niveles.', 'no-v2': 'Los votos negativos no están disponibles en este servidor.' }[e] || 'Error: ' + e);
       const h = {
         back: () => this.showTitle(),
         tab: (id) => this.showOnline(id),
@@ -561,8 +561,8 @@
         warn: (name) => this.menu.textBox('⚠ Sancionar a @' + name + ' (motivo del aviso)', '', (reason) => Gld.adminWarn(name, reason).then((r) => { this.menu.toast(r.ok ? (r.blocked ? '🕳 Aviso enviado · 🚫 ' + name + ' llegó a 15 y queda BLOQUEADO' : '🕳 Aviso enviado a ' + name) : r.error === 'not-found' ? 'No existe ese usuario' : err4(r.error)); this.showOnline('author', name); }), 'Sancionar'),
         unblock: (name) => this.menu.confirm('ADMIN: ¿quitar el bloqueo de publicación de @' + name + '?', () => Gld.adminUnblock(name).then((r) => { this.menu.toast(r.ok ? '🔓 Bloqueo retirado a ' + name : r.error === 'not-found' ? 'No existe ese usuario' : err4(r.error)); this.showOnline('author', name); }))
       };
-      const err4 = (e) => (e === 'no-v4' ? 'Falta aplicar kiro/supabase_online_v4.sql en el servidor' : err3(e));
-      const err3 = (e) => (e === 'no-v3' ? 'Falta aplicar kiro/supabase_online_v3.sql en el servidor' : err(e));
+      const err4 = (e) => (e === 'no-v4' ? 'Las funciones de mensajería no están disponibles en este servidor.' : err3(e));
+      const err3 = (e) => (e === 'no-v3' ? 'Las funciones sociales no están disponibles en este servidor.' : err(e));
       const render = () => { if (tok === this.onlineTok && this.mode === 'menu') this.menu.online(st, h); };
       render();
       if (!Gld.configured()) { st.loading = false; st.error = 'offline'; render(); return; }
@@ -574,12 +574,12 @@
         if (u) {
           Gld.touch(); st.admin = await Gld.isAdmin().catch(() => false);
           // kirbytebi sin permisos: el servidor no lo tiene como admin todavía
-          if (!st.admin && String(u).toLowerCase() === 'kirbytebi' && !this._adminWarned) { this._adminWarned = true; this.menu.toast('🛡 El servidor aún no te reconoce como admin: ejecuta kiro/supabase_admin_fix.sql en Supabase', 6000); }
+          if (!st.admin && String(u).toLowerCase() === 'kirbytebi' && !this._adminWarned) { this._adminWarned = true; this.menu.toast('🛡 El servidor aún no reconoce tu cuenta como administradora.', 6000); }
           this.checkModerationWarning(); // avisa si hay sanción nueva (Void Glob)
         }
         if (tab === 'author' && st.author) st.authorWarns = await Gld.warnCount(st.author).catch(() => 0);
         if (tab === 'mod' && !st.admin) { st.error = 'Solo para admin'; return done(); }
-        if (tab === 'friends') return u ? Gld.friends().then((r) => { st.friends = r.rows; done(r.ok ? r : { ok: false, error: r.error === 'no-v3' ? 'Falta aplicar kiro/supabase_online_v3.sql (amigos)' : r.error }); }) : done();
+        if (tab === 'friends') return u ? Gld.friends().then((r) => { st.friends = r.rows; done(r.ok ? r : { ok: false, error: r.error === 'no-v3' ? 'Las funciones sociales no están disponibles en este servidor.' : r.error }); }) : done();
         if (tab === 'author' && st.author) st.favs = await Gld.favorites(st.author).catch(() => []);
         // 👑 coronas de Torneo del perfil que se mira
         if ((tab === 'author' && st.author) || (tab === 'me' && u)) st.crowns = await Gld.crowns(tab === 'me' ? u : st.author).catch(() => 0);
@@ -899,7 +899,7 @@
         const box = this.menu.modal.querySelector('.modal-box'), Gld = S.Model.Gld;
         if (!Storage.isLinked()) { box.appendChild(S.View.el('p', 'small', 'Inicia sesión en 🌐 Online para votar este nivel.')); return; }
         let bar = null;
-        const draw = (cur) => { if (bar) bar.remove(); bar = this.menu.voteBar(box, cur, (v) => Gld.vote(online.id, v).then((r) => { if (r.ok) { draw(v); this.menu.toast(v === 1 ? '👍 ¡Te gusta!' : v === -1 ? '👎 Anotado' : 'Voto quitado', 1200); } else this.menu.toast(r.error === 'own' ? 'No puedes votar tus propios niveles' : r.error === 'no-v2' ? 'Los 👎 llegarán con el SQL online v2' : 'No se pudo votar'); })); };
+        const draw = (cur) => { if (bar) bar.remove(); bar = this.menu.voteBar(box, cur, (v) => Gld.vote(online.id, v).then((r) => { if (r.ok) { draw(v); this.menu.toast(v === 1 ? '👍 ¡Te gusta!' : v === -1 ? '👎 Anotado' : 'Voto quitado', 1200); } else this.menu.toast(r.error === 'own' ? 'No puedes votar tus propios niveles' : r.error === 'no-v2' ? 'Los 👎 no están disponibles en este servidor' : 'No se pudo votar'); })); };
         Gld.myVote(online.id).then(draw).catch(() => draw(0));
       }
     }

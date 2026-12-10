@@ -7,8 +7,10 @@ test-results/
 
 # --- Scripts SQL ya aplicados en Supabase ---
 kiro/*.sql
-!kiro/supabase_story_progress.sql
-!kiro/supabase_security_hardening.sql
+kiro/private/
+/supabase/
+/supabase-config.js
+/angular-app/public/supabase-config.js
 
 # --- Sistema operativo ---
 Thumbs.db
@@ -56,5 +58,10 @@ node_modules/
 .env
 .env.*
 !.env.example
+FALTANTES.txt
+HISTORIA.txt
+PLANNING_3D.txt
+PLANNING.txt
+saves.txt
 # --- Copia de trabajo del pack de Historia (el juego usa js/model/StoryPackData.js) ---
 StoryPackData_KirByteWorlds/
