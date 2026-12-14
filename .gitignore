@@ -9,8 +9,6 @@ test-results/
 kiro/*.sql
 kiro/private/
 /supabase/
-/supabase-config.js
-/angular-app/public/supabase-config.js
 
 # --- Sistema operativo ---
 Thumbs.db
@@ -65,3 +63,6 @@ PLANNING.txt
 saves.txt
 # --- Copia de trabajo del pack de Historia (el juego usa js/model/StoryPackData.js) ---
 StoryPackData_KirByteWorlds/
+
+# --- SQL de favoritos de GLD (migración privada de Supabase) ---
+supabase-sgm-favorites-rpc.sql
