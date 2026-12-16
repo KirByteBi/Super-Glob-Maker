@@ -812,6 +812,7 @@
       const adm = !!(S.Model.Gld && S.Model.Gld._admin);
       if (h.publish) row.appendChild(button(pub ? (adm ? '🛡 Actualizar online' : '☄ Publicado') : '🌐 Publicar', pub && !adm ? 'disabled' : '', () => h.publish(l)));
         if (h.copy) row.appendChild(button('📄 Copiar', '', () => h.copy(l)));
+        if (h.share) row.appendChild(button('🔗 Enlace', '', () => h.share(l)));
         if (h.exportLevel) row.appendChild(button('🔢 Código', '', () => h.exportLevel(l))).title = S.tr ? S.tr('🔢 Código del nivel') : '🔢 Código del nivel';
         row.appendChild(button('🗑', 'danger', () => this.confirm('¿Borrar "' + l.name + '"?' + (pub ? ' (la versión online no se borra)' : ''), () => h.remove(l))));
         wrap.appendChild(row);

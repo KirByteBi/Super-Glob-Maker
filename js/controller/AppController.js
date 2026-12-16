@@ -397,6 +397,8 @@
         claim: (l) => this.claimLevel(l, () => this.showLevels()),
         // Publicar en la nube de Glob Defenders (una sola vez por nivel; requiere sesión)
         publish: (l) => this.publishLocal(l, () => this.showLevels()),
+        // Enlace para compartir (no copia el nivel, solo su código)
+        share: (l) => this.shareLink(l),
         // Copiar: nivel nuevo editable que recuerda de dónde viene
         copy: (l) => {
           if (this.lockedDownload(l)) return;
@@ -469,6 +471,20 @@
       if (Storage.isLinked() && Gld.configured()) {
         Gld.isAdmin().then((admin) => { if (admin) { this.menu.confirm('ADMIN: ¿desbloquear "' + l.name + '" (de @' + author + ')?', unlock, 'Desbloquear'); } else askPass(); }).catch(askPass);
       } else askPass();
+    }
+
+    // Enlace para compartir: <página>?level=KX47-2B91-R3T8. El código sale del id del nivel en la
+    // nube. Un nivel descargado usa el id del original (downloaded.cloudId), así el enlace es el
+    // mismo para quien lo reciba. openLevelFromUrl() lo abre al entrar.
+    shareLink(l) {
+      const Code = S.Model.LevelCode, Gld = S.Model.Gld;
+      const cloud = l.cloudId || (l.downloaded && l.downloaded.cloudId) || (Gld && Gld.cloudIdOf(l.id)) || null;
+      const short = cloud ? Code.fromId(cloud) : null;
+      if (!short) { this.menu.toast('Publica el nivel en 🌐 Online para tener su enlace', 3000); return; }
+      const url = window.location.origin + window.location.pathname + '?level=' + short;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+        () => this.menu.toast('🔗 Enlace copiado: ' + url, 3000),
+        () => this.menu.toast('🔗 ' + url, 6000));
     }
 
     // Código del nivel (estilo Super Mario Maker):

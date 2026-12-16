@@ -163,6 +163,7 @@
       const { error } = await c.auth.signInWithPassword({ email, password });
       if (error) return { ok: false, error: error.message };
       await c.rpc('a03', { p_username: username });
+      await c.rpc('sgm_register_access').then(() => {}, () => {});
       S.Model.LevelStorage.setLinked(true);
       emit('login', { username }); return { ok: true, username };
     },
@@ -197,6 +198,7 @@
       if (error) return { ok: false, error: /already|registered|exists/i.test(error.message) ? 'exists' : /rate limit/i.test(error.message) ? 'rate' : error.message };
       if (!data || !data.session || !data.user) return { ok: false, error: 'confirm' }; // el proyecto pide confirmar correo
       await c.rpc('a03', { p_username: name });
+      await c.rpc('sgm_register_access').then(() => {}, () => {});
       S.Model.LevelStorage.setLinked(true);
       emit('login', { username: name, created: true }); return { ok: true, username: name, created: true };
     },
@@ -397,7 +399,7 @@
       return error ? { ok: false, error: /7/.test(error.message) ? 'fav-limit' : Gld._v3err(error) } : { ok: true };
     },
     // amigos y "en línea"
-    async touch() { const c = await getClient(); if (c && (await Gld.user())) await c.rpc('a15').then(() => {}, () => {}); },
+    async touch() { const c = await getClient(); if (c && (await Gld.user())) { await c.rpc('a15').then(() => {}, () => {}); await c.rpc('sgm_register_access').then(() => {}, () => {}); } },
     async friends() { const c = await getClient(); if (!c) return { ok: false, error: 'offline', rows: [] }; const { data, error } = await c.rpc('a16'); return error ? { ok: false, error: Gld._v3err(error), rows: [] } : { ok: true, rows: data || [] }; },
     async addFriend(name) { const c = await getClient(); if (!c) return { ok: false, error: 'offline' }; const { data, error } = await c.rpc('a17', { p_username: name }); return error ? { ok: false, error: Gld._v3err(error) } : data === 'ok' ? { ok: true } : { ok: false, error: data }; },
     async removeFriend(name) { const c = await getClient(); if (!c) return { ok: false, error: 'offline' }; const { error } = await c.rpc('a18', { p_username: name }); return error ? { ok: false, error: Gld._v3err(error) } : { ok: true }; },
