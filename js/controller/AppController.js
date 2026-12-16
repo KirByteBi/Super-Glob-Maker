@@ -24,7 +24,7 @@
 
     start() {
       this.menu.loading(0);
-      S.View.Assets.loadAll((p) => this.menu.loading(p)).then(() => this.showTitle());
+      S.View.Assets.loadAll((p) => this.menu.loading(p)).then(() => { if (!this.openLevelFromUrl()) this.showTitle(); });
       requestAnimationFrame((ts) => this.loop(ts));
       if (!this._storyAccountEvents) {
         this._storyAccountEvents = true;
@@ -601,6 +601,37 @@
         return Gld.browse(q).then((r) => { st.rows = r.rows; done(r); });
       }).catch((e) => done({ ok: false, error: String(e && e.message || e) }));
     }
+    // Enlace directo: .../Super-Glob-Maker/?level=<id del nivel en la nube>.
+    // Devuelve true si la URL pedía un nivel (y lo está cargando); false = pantalla de título normal.
+    openLevelFromUrl() {
+      const raw = new URLSearchParams(window.location.search).get('level');
+      if (!raw) return false;
+      const Code = S.Model.LevelCode, Gld = S.Model.Gld;
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const back = () => this.showTitle();
+      const fail = (msg) => { this.showTitle(); this.menu.toast(msg, 3000); };
+      const play = (id, name, author) => {
+        this.menu.toast('Cargando "' + name + '"…', 1500);
+        Gld.getLevel(id).then((data) => {
+          if (!data) { fail('Ese nivel no existe o no es público'); return; }
+          this.playLevel(data, { online: { id, name, author, back } }, back);
+        }).catch(() => fail('No se pudo cargar el nivel'));
+      };
+      // 1) ID completo del nivel en la nube
+      if (UUID_RE.test(raw)) { play(raw, 'Nivel', null); return true; }
+      // 2) Código corto que muestra SGM (KX47-2B91-R3T8)
+      if (Code.isShort(raw)) {
+        this.menu.toast('Buscando nivel…', 1500);
+        Gld.findBySeed(Code.pretty(raw)).then((r) => {
+          const row = r && r.ok && r.rows && r.rows[0];
+          if (!row) { fail('No hay ningún nivel público con el código ' + Code.pretty(raw)); return; }
+          play(row.id, row.name || 'Nivel', row.author || null);
+        }).catch(() => fail('No se pudo buscar el nivel'));
+        return true;
+      }
+      return false;
+    }
+
     // Descarga y juega un nivel publicado; al acabar cuenta la partida y deja votar
     playOnline(row, back) {
       this.menu.toast('Cargando "' + row.name + '"…', 1500);
